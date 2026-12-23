@@ -1,1662 +1,405 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🔍 Buscador NV - Vendedor AF</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .vendor-badge {
-            background: rgba(255,255,255,0.2);
-            padding: 10px 20px;
-            border-radius: 25px;
-            display: inline-block;
-            margin-top: 10px;
-            font-weight: bold;
-            font-size: 1.2em;
-        }
-
-        .content {
-            padding: 40px;
-        }
-
-        .search-section {
-            margin-bottom: 30px;
-        }
-
-        .search-box {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-            align-items: center;
-        }
-
-        .input-group {
-            flex: 1;
-            position: relative;
-        }
-
-        .input-group input {
-            width: 100%;
-            padding: 15px;
-            border: 2px solid #e1e1e1;
-            border-radius: 10px;
-            font-size: 16px;
-            transition: all 0.3s ease;
-        }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: #4facfe;
-            box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
-        }
-
-        .btn {
-            padding: 15px 25px;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-            color: white;
-        }
-
-        .btn-secondary {
-            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-            color: white;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .result-container {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 25px;
-            margin-top: 20px;
-            border-left: 5px solid #4facfe;
-        }
-
-        .result-container.error {
-            background: #fff5f5;
-            border-left-color: #ff6b6b;
-        }
-
-        .result-container.success {
-            background: #f0fff4;
-            border-left-color: #51cf66;
-        }
-
-        .phase {
-            background: white;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 15px;
-            border-left: 4px solid #e1e1e1;
-        }
-
-        .phase.completed {
-            border-left-color: #51cf66;
-        }
-
-        .phase.pending {
-            border-left-color: #ffd43b;
-        }
-
-        .phase-header {
-            font-weight: bold;
-            font-size: 1.1em;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .status-badge {
-            padding: 4px 12px;
-            border-radius: 15px;
-            font-size: 0.8em;
-            font-weight: bold;
-        }
-
-        .status-completed {
-            background: #d3f9d8;
-            color: #2b8a3e;
-        }
-
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .info-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-            margin-top: 15px;
-        }
-
-        .info-item {
-            background: #f8f9fa;
-            padding: 12px;
-            border-radius: 6px;
-        }
-
-        .info-label {
-            font-weight: bold;
-            color: #495057;
-            font-size: 0.9em;
-        }
-
-        .info-value {
-            color: #212529;
-            margin-top: 5px;
-        }
-
-        .loading {
-            text-align: center;
-            padding: 20px;
-        }
-
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #4facfe;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .export-section {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #e1e1e1;
-        }
-
-        .export-buttons {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        
-        @media (max-width: 768px) {
-            .container {
-                margin: 10px;
-                border-radius: 10px;
-            }
-
-            .header {
-                padding: 20px;
-            }
-
-            .header h1 {
-                font-size: 2em;
-            }
-
-            .content {
-                padding: 20px;
-            }
-
-            .search-box {
-                flex-direction: column;
-            }
-
-            .export-buttons {
-                flex-direction: column;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5257">
+<meta name="robots" content="noindex">
+<title>Mis Notas de Venta · AF</title>
+<style>
+  :root { --bg:#eef2f3; --card:#fff; --text:#1d2327; --muted:#5f6b72; --line:#dde4e7; --brand:#0f5257;
+    --ok:#157347; --ok-bg:#e3f4ea; --warn:#8a5a00; --warn-bg:#fff3d6; --err:#a3261c; --err-bg:#fde8e6; --info-bg:#e4f1f1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }
+  button,input { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  .oculto { display:none !important; }
+  .top { position:sticky; top:0; z-index:20; background:var(--brand); color:#fff; padding:calc(12px + env(safe-area-inset-top)) 16px 12px; box-shadow:0 2px 12px rgba(0,0,0,.18); }
+  .top .in,.wrap { max-width:760px; margin:0 auto; }
+  .fila { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  h1 { margin:0; font-size:18px; }
+  .vend { background:rgba(255,255,255,.18); border-radius:999px; padding:4px 11px; font-size:13px; font-weight:700; white-space:nowrap; }
+  .buscar { display:flex; gap:8px; }
+  .buscar input { flex:1; min-width:0; border:0; border-radius:12px; padding:12px 14px; font-size:17px; background:#fff; color:var(--text); }
+  .buscar button { border:0; border-radius:12px; padding:0 18px; background:#f4b942; color:#2b1d00; font-weight:700; }
+  .lectura { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; font-size:13px; }
+  .lectura button { border:1px solid rgba(255,255,255,.5); background:transparent; color:#fff; border-radius:8px; padding:5px 10px; font-size:13px; font-weight:600; white-space:nowrap; }
+  .wrap { padding:14px 14px 40px; }
+  .chips { display:flex; gap:8px; overflow-x:auto; margin:0 -14px 12px; padding:0 14px 2px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:8px 13px; font-size:14px; font-weight:600; }
+  .chip.activo { border-color:var(--brand); background:var(--info-bg); color:var(--brand); }
+  .resumen { color:var(--muted); font-size:14px; margin:0 2px 10px; }
+  .nv { display:block; width:100%; text-align:left; border:0; background:var(--card); border-radius:14px; padding:13px 15px; margin-bottom:9px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .nv .l1 { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .nv strong { font-size:17px; }
+  .nv .cli { font-weight:600; margin-top:3px; overflow-wrap:anywhere; }
+  .nv .det { color:var(--muted); font-size:13px; margin-top:2px; overflow-wrap:anywhere; }
+  .est { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+  .est.ok { background:var(--ok-bg); color:var(--ok); } .est.pend { background:var(--warn-bg); color:var(--warn); } .est.arm { background:var(--info-bg); color:var(--brand); }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .btn { border:0; border-radius:12px; padding:12px 14px; font-weight:700; background:var(--info-bg); color:var(--brand); }
+  .btn.ancho { width:100%; }
+  .volver { margin-bottom:12px; }
+  .num { font-size:24px; font-weight:800; margin:0; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 12px; overflow-wrap:anywhere; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .datos { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; font-size:15px; }
+  .datos div { overflow-wrap:anywhere; } .datos .todo { grid-column:1/-1; }
+  .datos b { display:block; color:var(--muted); font-size:12px; font-weight:600; }
+  .fase { border-left:4px solid var(--line); padding:2px 0 2px 13px; margin-bottom:16px; }
+  
+  .fase.ok { border-color:var(--ok); } .fase.pend { border-color:#e0a526; }
+  .fase .t { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; margin-bottom:8px; }
+  .grupo { font-size:13px; color:var(--muted); font-weight:700; margin:14px 0 8px; }
+  .minis { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px; }
+  .mini { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#f7f9fa; padding:0; }
+  .mini .img { height:104px; display:flex; align-items:center; justify-content:center; font-size:26px; background:#f1f4f5; }
+  .mini img { width:100%; height:104px; object-fit:cover; display:block; }
+  .mini .n { font-size:12px; font-weight:600; padding:6px; }
+  .botones { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .aviso { border-radius:12px; padding:12px 14px; margin-bottom:12px; background:var(--err-bg); color:var(--err); }
+  .aviso .btn { margin-top:10px; }
+  .nada { color:var(--muted); text-align:center; padding:28px 14px; }
+  .toast { position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); background:#1d2327; color:#fff; padding:11px 16px; border-radius:12px; font-size:15px; z-index:60; max-width:92vw; }
+  dialog { border:0; padding:0; margin:0; width:100vw; height:100dvh; max-width:none; max-height:none; background:#0b1416; color:#fff; }
+  dialog[open] { display:flex; flex-direction:column; }
+  .vtop { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:calc(10px + env(safe-area-inset-top)) 14px 10px; }
+  .vimg { flex:1; min-height:0; overflow:auto; display:flex; align-items:center; justify-content:center; }
+  .vimg img { max-width:100%; max-height:100%; object-fit:contain; touch-action:pinch-zoom pan-x pan-y; }
+  .vimg iframe { width:100%; height:100%; border:0; }
+  .vpie { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 14px calc(12px + env(safe-area-inset-bottom)); }
+  dialog button, dialog a { border:0; border-radius:10px; padding:11px 15px; background:#24383c; color:#fff; font-weight:700; text-decoration:none; font-size:15px; }
+  dialog button:disabled { opacity:.35; }
+  :focus-visible { outline:3px solid #f4b942; outline-offset:2px; }
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🔍 Buscador de Notas de Venta</h1>
-            <div class="vendor-badge">👤 Vendedor: AF</div>
-            <div style="margin-top: 10px;">
-                <small id="ultimaActualizacion" style="opacity: 0.8;">Cargando datos...</small>
-            </div>
-        </div>
+<header class="top"><div class="in">
+  <div class="fila"><h1>Mis Notas de Venta</h1><span class="vend" id="vend"></span></div>
+  <form class="buscar" id="form" autocomplete="off">
+    <input id="q" type="search" placeholder="Número de NV o cliente" aria-label="Número de NV o cliente" enterkeyhint="search">
+    <button type="submit">Buscar</button>
+  </form>
+  <div class="lectura"><span id="lectura" aria-live="polite">Conectando…</span><button type="button" id="actualizar">Actualizar</button></div>
+</div></header>
 
-        <div class="content">
-            <div class="search-section">
-                <h2>🔎 Buscar Nota de Venta</h2>
-                <div class="search-box">
-                    <div class="input-group">
-                        <input type="text" id="numeroNV" placeholder="Ingresa el número de la Nota de Venta" />
-                    </div>
-                    <button class="btn btn-primary" onclick="buscarNotaVenta()">
-                        <span>🔍</span> Buscar
-                    </button>
-                </div>
+<main class="wrap">
+  <div id="aviso"></div>
+  <section id="vistaLista">
+    <div class="chips" id="chips"></div>
+    <p class="resumen" id="resumen"></p>
+    <div id="lista"></div>
+    <button type="button" class="btn ancho oculto" id="mas"></button>
+  </section>
+  <section id="vistaDetalle" class="oculto"></section>
+</main>
 
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
-                    <button class="btn btn-secondary" onclick="buscarTodasMisNV()">
-                        <span>📋</span> Todas mis NV
-                    </button>
-                    <button class="btn btn-secondary" onclick="buscarPendientes()">
-                        <span>⏳</span> Por Definir
-                    </button>
-                    <button class="btn btn-secondary" onclick="buscarCompletadas()">
-                        <span>✅</span> Despacho Definido
-                    </button>
-                </div>
+<dialog id="visor" aria-label="Foto ampliada">
+  <div class="vtop"><strong id="vnom"></strong><button type="button" id="vcerrar">Cerrar</button></div>
+  <div class="vimg" id="vimg"></div>
+  <div class="vpie"><button type="button" id="vant">Anterior</button><a id="vorig" target="_blank" rel="noopener noreferrer">Abrir original</a><button type="button" id="vsig">Siguiente</button></div>
+</dialog>
 
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 15px; background: #f8f9fa; border-radius: 8px; margin-bottom: 20px;">
-                    <button class="btn btn-primary" onclick="refrescarDatos()" id="btnRefrescar">
-                        <span>🔄</span> Refrescar Ahora
-                    </button>
-                    
-                    <label style="display: flex; align-items: center; gap: 5px; cursor: pointer;">
-                        <input type="checkbox" id="autoRefresh" onchange="toggleAutoRefresh()" style="margin: 0;">
-                        <span>🔄 Auto-refrescar cada 2 minutos</span>
-                    </label>
-                    
-                    <div style="margin-left: auto; text-align: right;">
-                        <div id="estadoConexion" style="font-weight: bold; margin-bottom: 3px;">🔄 Verificando...</div>
-                        <div id="proximaActualizacion" style="font-size: 0.8em; color: #666;"></div>
-                    </div>
-                </div>
-            </div>
+<script>
+"use strict";
+// Mis Notas de Venta v5.0 — SOLO CONSULTA. Esta página no sube fotos, no registra entregas ni escribe en el log.
+// Archivo generado desde BUSQ-ENTREGA/vendedores/plantilla.html: los cambios se hacen allá.
+const VENDEDOR = "AF";
+const NOMBRE = "Andrea";
+const HOJA = "https://docs.google.com/spreadsheets/d/115hygvTHMNtF0KuQ3AcUgbhjA-WO1Nga3Kjra4wBZX0/gviz/tq?sheet=Registros&headers=1&tq=";
+const FOTOS = "https://script.google.com/macros/s/AKfycbykJ9tPaGxg6436X5D1ZZWfiZhghXwRdB8DfoiO39fuHn9gIs2N6CDLVvGBcS01ZXFS/exec?nv=";
 
-            <div id="resultados"></div>
-        </div>
+// Columnas del log (pestaña Registros) que se leen.
+const COL = { creada:"A", nv:"B", turno:"C", vendedor:"D", pago:"E", nv2:"K", vendedor2:"M", ejecutor:"N", fProceso:"O",
+  descripcion:"P", entregadoPor:"AC", recibidoPor:"AD", fEntrega:"AH", armadoPor:"AI", cliente:"AJ", envio:"AK", courier:"AL", bultos:"AM", fProgramada:"AN" };
+const CAMPOS = Object.keys(COL);
+// Manda el vendedor de la NV (columna D); el que anota bodega (M) solo cuenta si D está vacía.
+const MIAS = `(upper(D) = '${VENDEDOR}' or (D is null and upper(M) = '${VENDEDOR}'))`;
+const RECIENTES = 150, PAGINA = 40, CLAVE = "mis-nv-v5-" + VENDEDOR;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const plano = s => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+const st = { filas:[], todas:false, leida:null, filtro:"todas", texto:"", visibles:PAGINA, abierta:null, cargando:false, fotos:[], foto:0 };
+const numero = r => r.nv || r.nv2;
+
+// ---------- Lectura del log ----------
+function convertir(tabla) {
+  return (tabla.rows || []).map(f => {
+    const r = {};
+    CAMPOS.forEach((c, i) => { const x = f.c && f.c[i]; const v = x ? (x.f ?? x.v ?? "") : ""; r[c] = String(v).trim().replace(/^nan$/i, ""); });
+    return r;
+  }).filter(r => numero(r) && plano(r.vendedor || r.vendedor2) === VENDEDOR);
+}
+async function porFetch(q, ms) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(HOJA + encodeURIComponent(q) + "&tqx=out:json", { signal:c.signal });
+    const m = r.ok && (await r.text()).match(/setResponse\(([\s\S]*)\);?\s*$/);
+    const j = m && JSON.parse(m[1]);
+    if (!j || j.status !== "ok") throw new Error("Respuesta no válida");
+    return convertir(j.table);
+  } finally { clearTimeout(t); }
+}
+let sec = 0;
+function porScript(q, ms) {
+  return new Promise((ok, mal) => {
+    const n = `nvCb_${Date.now()}_${++sec}`, s = document.createElement("script");
+    const fin = (e, v) => { clearTimeout(t); s.remove(); window[n] = () => {}; e ? mal(e) : ok(v); };
+    const t = setTimeout(() => fin(new Error("Tiempo agotado")), ms);
+    window[n] = j => { try { if (j.status !== "ok") throw new Error("Respuesta no válida"); fin(null, convertir(j.table)); } catch (e) { fin(e); } };
+    s.onerror = () => fin(new Error("Sin conexión"));
+    s.src = HOJA + encodeURIComponent(q) + "&tqx=" + encodeURIComponent("out:json;responseHandler:" + n);
+    document.head.append(s);
+  });
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+async function consultar(donde, limite) {
+  const q = `select ${Object.values(COL).join(",")} where ${donde}${limite ? " limit " + limite : ""}`;
+  for (let i = 0; ; i++) {
+    let listo = false;   // si la primera vía ya respondió, no se consulta dos veces
+    try { return await Promise.any([porFetch(q, 12000).then(r => { listo = true; return r; }), espera(1500).then(() => listo ? [] : porScript(q, 12000))]); }
+    catch (e) { if (i) throw new Error("No se pudo leer el log. Revisa tu conexión y vuelve a intentar."); await espera(700); }
+  }
+}
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify({ t:+st.leida, f:st.filas.slice(0, RECIENTES) })); } catch (e) {} }
+function restaurar() {
+  try {
+    const g = JSON.parse(localStorage.getItem(CLAVE));
+    if (g && Array.isArray(g.f) && Date.now() - g.t < 864e5) { st.filas = g.f; st.leida = new Date(g.t); }
+  } catch (e) {}
+}
+function pintarLectura(extra) {
+  const h = st.leida ? "Última lectura: " + st.leida.toLocaleString("es-CL", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false }) : "";
+  $("lectura").textContent = extra ? (h ? h + " · " + extra : extra) : h;
+  $("actualizar").disabled = st.cargando;
+}
+function avisar(texto, reintento) {
+  $("aviso").innerHTML = texto ? `<div class="aviso" role="alert">${esc(texto)}${reintento ? '<br><button type="button" class="btn">Reintentar</button>' : ""}</div>` : "";
+  if (reintento) $("aviso").querySelector("button").onclick = reintento;
+}
+/** Lee las recientes; con todo=true, el historial completo del vendedor. */
+async function cargar(todo) {
+  if (st.cargando) return st.cargando;
+  st.cargando = (async () => {
+    pintarLectura("actualizando…");
+    let error = "";
+    try {
+      const nuevas = await consultar(MIAS, todo ? 0 : RECIENTES);
+      if (todo || nuevas.length < RECIENTES) { st.filas = nuevas; st.todas = true; }
+      else { const ya = new Set(nuevas.map(numero)); st.filas = [...nuevas, ...st.filas.filter(r => !ya.has(numero(r)))]; }
+      st.leida = new Date(); guardar(); avisar("");
+    } catch (e) { error = e.message; }
+    st.cargando = false;
+    pintarLectura(error && st.leida ? "sin conexión" : "");
+    if (error) avisar(error, () => cargar(todo));
+    pintarLista();
+    return !error;
+  })();
+  return st.cargando;
+}
+
+// ---------- Estados ----------
+// La entrega solo se registra a veces (sobre todo retiros en bodega): se muestra como dato si existe, nunca como estado pendiente.
+const esRetiro = r => /^RETIR/.test(plano(r.envio));
+const esEnvio = r => !!r.envio && !esRetiro(r);
+const armada = r => !!(r.armadoPor || r.ejecutor || r.envio);
+const FILTROS = [["todas","Todas",() => true],["armar","Por armar",r => !armada(r)],
+  ["env","Envío",esEnvio],["ret","Retiro",esRetiro]];
+const etiqueta = r => armada(r) ? '<span class="est ok">Armada</span>' : '<span class="est pend">Por armar</span>';
+function fecha(t) {
+  const m = String(t || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  return m ? `${m[3].padStart(2,"0")}/${m[2].padStart(2,"0")}/${m[1]}${m[4] ? ` ${m[4].padStart(2,"0")}:${m[5]}` : ""}` : String(t || "");
+}
+
+// ---------- Lista ----------
+function pintarLista() {
+  const palabras = plano(st.texto).split(/\s+/).filter(Boolean);
+  const base = palabras.length ? st.filas.filter(r => { const t = plano([r.nv, r.nv2, r.cliente, r.descripcion].join(" ")); return palabras.every(p => t.includes(p)); }) : st.filas;
+  $("chips").innerHTML = FILTROS.map(([id, n, f]) => `<button type="button" class="chip ${id === st.filtro ? "activo" : ""}" aria-pressed="${id === st.filtro}" data-f="${id}">${n} (${base.filter(f).length})</button>`).join("");
+  const l = base.filter(FILTROS.find(f => f[0] === st.filtro)[2]);
+  $("resumen").textContent = !st.leida ? "" : (st.texto ? `Resultados para "${st.texto}"` : st.todas ? "Todo tu historial" : `Tus ${st.filas.length} NV más recientes`);
+  $("lista").innerHTML = l.slice(0, st.visibles).map(r => `<button type="button" class="nv" data-nv="${esc(numero(r))}">
+    <div class="l1"><strong>NV ${esc(numero(r))}</strong>${etiqueta(r)}</div>
+    <div class="cli">${esc(r.cliente || "Cliente aún sin registrar")}</div>
+    <div class="det">${[fecha(r.creada), r.pago, [r.envio, r.courier].filter(Boolean).join(" ")].filter(Boolean).map(esc).join(" · ")}</div></button>`).join("")
+    || `<p class="nada">${st.cargando || !st.leida ? "Cargando tus NV…" : "No hay NV en esta vista."}</p>`;
+  const faltan = l.length > st.visibles;
+  $("mas").classList.toggle("oculto", !faltan && (st.todas || !st.leida));
+  $("mas").textContent = faltan ? "Ver más" : "Cargar todo mi historial";
+}
+$("chips").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { st.filtro = b.dataset.f; st.visibles = PAGINA; pintarLista(); } };
+$("lista").onclick = e => { const b = e.target.closest("[data-nv]"); if (b) irA(b.dataset.nv); };
+$("mas").onclick = async () => {
+  if ($("mas").textContent === "Ver más") { st.visibles += PAGINA; pintarLista(); return; }
+  $("mas").disabled = true; $("mas").textContent = "Cargando…";
+  await st.cargando; await cargar(true); $("mas").disabled = false;
+};
+
+// ---------- Búsqueda ----------
+$("form").onsubmit = async e => {
+  e.preventDefault(); $("q").blur(); avisar("");
+  const t = $("q").value.trim();
+  if (/^\d{4,15}$/.test(t)) { irA(t); return; }
+  st.texto = t; st.visibles = PAGINA; st.filtro = "todas";
+  if (st.abierta) irA(""); else pintarLista();
+  if (t && !st.todas) { await st.cargando; await cargar(true); }   // busca al cliente en todo el historial
+};
+$("q").addEventListener("input", () => { if (!$("q").value && st.texto) { st.texto = ""; pintarLista(); } });
+
+// ---------- Navegación: el botón "atrás" del teléfono vuelve a la lista ----------
+let scrollLista = 0;
+function irA(nv) {
+  if (nv && !st.abierta) scrollLista = scrollY;
+  const h = nv ? "#" + encodeURIComponent(nv) : "";
+  if (location.hash === h) { ruta(); return; }
+  history.pushState(null, "", location.pathname + location.search + h); ruta();
+}
+addEventListener("popstate", ruta);
+function ruta() {
+  let nv = ""; try { nv = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+  if ($("visor").open) $("visor").close();
+  st.abierta = nv || null; avisar("");
+  $("vistaLista").classList.toggle("oculto", !!nv);
+  $("vistaDetalle").classList.toggle("oculto", !nv);
+  if (nv) abrir(nv); else { pintarLista(); scrollTo(0, scrollLista); }
+}
+
+// ---------- Detalle ----------
+const busca = nv => st.filas.find(r => r.nv === nv) || st.filas.find(r => r.nv2 === nv);
+async function abrir(nv) {
+  scrollTo(0, 0);
+  const previa = busca(nv);
+  if (previa) { pintarDetalle(previa); cargarFotos(nv); }
+  else $("vistaDetalle").innerHTML = VOLVER + `<p class="nada">Buscando la NV ${esc(nv)}…</p>`;
+  if (!/^\d{1,15}$/.test(nv)) { if (!previa) $("vistaDetalle").innerHTML = VOLVER + '<p class="nada">Escribe un número de NV válido.</p>'; return; }
+  try {
+    const n = Number(nv), r = await consultar(`${MIAS} and (B = ${n} or K = ${n})`);
+    const fila = r.find(x => x.nv === nv) || r[0];
+    if (fila) { const i = st.filas.indexOf(previa); if (i >= 0) st.filas[i] = fila; else if (!busca(nv)) st.filas.push(fila); }
+    if (st.abierta !== nv) return;
+    if (!fila) { $("vistaDetalle").innerHTML = VOLVER + `<p class="nada">La NV ${esc(nv)} no aparece entre tus notas de venta.</p>`; return; }
+    if (!previa) { pintarDetalle(fila); cargarFotos(nv); }
+    else if (JSON.stringify(fila) !== JSON.stringify(previa)) pintarDetalle(fila, true);
+  } catch (e) { if (st.abierta === nv) { if (!previa) $("vistaDetalle").innerHTML = VOLVER; avisar(e.message, () => { avisar(""); abrir(nv); }); } }
+}
+const VOLVER = '<button type="button" class="btn volver" data-a="volver">← Volver a la lista</button>';
+const dato = (n, v, todo) => v ? `<div class="${todo ? "todo" : ""}"><b>${n}</b>${esc(v)}</div>` : "";
+const fase = (ok, t, e, cuerpo) => `<div class="fase ${ok ? "ok" : "pend"}"><div class="t">${t}<span class="est ${ok ? "ok" : "pend"}">${e}</span></div><div class="datos">${cuerpo}</div></div>`;
+function pintarDetalle(r, conservarFotos) {
+  const viejas = conservarFotos && $("fotos");
+  $("vistaDetalle").innerHTML = VOLVER + `
+    <div class="card"><p class="num">NV ${esc(numero(r))}</p><p class="sub">${esc(r.cliente || "Cliente aún sin registrar")}</p>
+      <div class="datos">${dato("Pago", r.pago)}${dato("Vendedor", r.vendedor || r.vendedor2)}${dato("Descripción", r.descripcion, true)}</div></div>
+    <div class="card"><h2>Estado del pedido</h2>
+      ${fase(true, "1. Creación", "Completada", dato("Fecha", fecha(r.creada)) + dato("Turno", r.turno))}
+      ${fase(armada(r), "2. Armado", armada(r) ? "Completado" : "Pendiente", dato("Armado por", r.armadoPor) + dato("Ejecutor", r.ejecutor) + dato("Fecha", fecha(r.fProceso)))}
+      ${fase(!!r.envio, "3. Despacho", r.envio ? "Definido" : "Por definir", dato("Tipo", r.envio) + dato("Transporte", r.courier) + dato("Bultos", r.bultos) + dato("Fecha programada", fecha(r.fProgramada)))}
+      ${r.entregadoPor || r.recibidoPor ? `<div class="grupo">Registro de entrega</div><div class="datos">${dato("Entregado por", r.entregadoPor) + dato("Recibido por", r.recibidoPor) + dato("Fecha", fecha(r.fEntrega))}</div>` : ""}
     </div>
-
-    <script>
-        // Configuración del vendedor
-        const VENDEDOR = 'AF';
-        
-        // Múltiples URLs para intentar conexión
-        const URLS_CONEXION = {
-            csv_original: 'https://docs.google.com/spreadsheets/d/115hygvTHMNtF0KuQ3AcUgbhjA-WO1Nga3Kjra4wBZX0/export?format=csv&gid=0',
-            csv_alternativo: 'https://docs.google.com/spreadsheets/d/115hygvTHMNtF0KuQ3AcUgbhjA-WO1Nga3Kjra4wBZX0/gviz/tq?tqx=out:csv&sheet=Registros',
-            json_api: 'https://docs.google.com/spreadsheets/d/115hygvTHMNtF0KuQ3AcUgbhjA-WO1Nga3Kjra4wBZX0/gviz/tq?tqx=out:json&sheet=Registros'
-        };
-
-        // Variables globales
-        let datosCompletos = [];
-        let encabezados = [];
-        let ultimaActualizacion = null;
-        let intervalRefresh = null;
-        let datosOriginales = '';
-
-        // Cargar datos al inicio
-        window.addEventListener('load', function() {
-            cargarDatos();
-            // Auto-refrescar cada 2 minutos por defecto
-            document.getElementById('autoRefresh').checked = true;
-            toggleAutoRefresh();
-        });
-
-        // Permitir buscar con Enter
-        document.getElementById('numeroNV').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                buscarNotaVenta();
-            }
-        });
-
-        // FUNCIÓN PRINCIPAL MEJORADA
-        async function cargarDatos(mostrarNotif = true) {
-            try {
-                if (mostrarNotif) mostrarCargando();
-                
-                actualizarEstadoConexion('🔄 Conectando...', 'info');
-                console.log('📊 Conectando con Google Sheets...');
-                
-                // Intentar múltiples métodos en orden
-                await intentarTodosLosMétodos(mostrarNotif);
-                
-            } catch (error) {
-                console.error('❌ Todos los métodos fallaron:', error);
-                actualizarEstadoConexion('❌ Sin conexión', 'error');
-                
-                if (mostrarNotif) {
-                    mostrarError('No se pudieron cargar los datos. Usando datos de ejemplo.');
-                    await simularCargaDatos();
-                }
-            }
-        }
-
-        // INTENTAR TODOS LOS MÉTODOS DISPONIBLES
-        async function intentarTodosLosMétodos(mostrarNotif = true) {
-            const métodos = [
-                { nombre: 'JSONP directo', función: () => cargarConJSONP() },
-                { nombre: 'Proxy AllOrigins', función: () => cargarConProxy('https://api.allorigins.win/raw?url=', URLS_CONEXION.csv_original, mostrarNotif) },
-                { nombre: 'Proxy CORS Anywhere', función: () => cargarConProxy('https://cors-anywhere.herokuapp.com/', URLS_CONEXION.csv_original, mostrarNotif) },
-                { nombre: 'CSV alternativo directo', función: () => cargarDatosDirecto(URLS_CONEXION.csv_alternativo, mostrarNotif) },
-                { nombre: 'CSV original directo', función: () => cargarDatosDirecto(URLS_CONEXION.csv_original, mostrarNotif) }
-            ];
-            
-            for (const método of métodos) {
-                try {
-                    console.log(`🔄 Intentando: ${método.nombre}`);
-                    await método.función();
-                    console.log(`✅ Éxito con: ${método.nombre}`);
-                    return; // Salir al primer éxito
-                } catch (error) {
-                    console.log(`❌ ${método.nombre} falló:`, error.message);
-                    continue;
-                }
-            }
-            
-            throw new Error('Ningún método de conexión funcionó');
-        }
-
-        // MÉTODO 1: JSONP (MÁS COMPATIBLE)
-        async function cargarConJSONP() {
-            return new Promise((resolve, reject) => {
-                const callbackName = 'gsc_' + Date.now();
-                
-                window[callbackName] = function(response) {
-                    try {
-                        // Limpiar
-                        if (script && script.parentNode) {
-                            script.parentNode.removeChild(script);
-                        }
-                        delete window[callbackName];
-                        
-                        if (response && response.table && response.table.rows) {
-                            // Extraer encabezados
-                            const cols = response.table.cols || [];
-                            encabezados = cols.map(col => col.label || col.id || '');
-                            
-                            // Extraer datos
-                            datosCompletos = response.table.rows.map(row => {
-                                return row.c ? row.c.map(cell => {
-                                    if (!cell) return '';
-                                    return cell.f || cell.v || ''; // f = formatted value, v = raw value
-                                }) : [];
-                            });
-                            
-                            console.log(`✅ JSONP: ${encabezados.length} columnas, ${datosCompletos.length} filas`);
-                            
-                            finalizarCargaDatos('JSONP', true);
-                            resolve(true);
-                        } else {
-                            reject(new Error('Respuesta JSONP inválida'));
-                        }
-                    } catch (error) {
-                        reject(error);
-                    }
-                };
-                
-                const script = document.createElement('script');
-                script.src = URLS_CONEXION.json_api + '&tqx=out:json;responseHandler:' + callbackName;
-                script.onerror = () => reject(new Error('Error cargando script JSONP'));
-                
-                document.head.appendChild(script);
-                
-                // Timeout
-                setTimeout(() => {
-                    if (window[callbackName]) {
-                        if (script && script.parentNode) {
-                            script.parentNode.removeChild(script);
-                        }
-                        delete window[callbackName];
-                        reject(new Error('Timeout JSONP (10s)'));
-                    }
-                }, 10000);
-            });
-        }
-
-        // MÉTODO 2: CON PROXY
-        async function cargarConProxy(proxyUrl, targetUrl, mostrarNotif = true) {
-            const url = proxyUrl + encodeURIComponent(targetUrl);
-            const response = await fetch(url);
-            
-            if (!response.ok) {
-                throw new Error(`Error proxy: ${response.status}`);
-            }
-            
-            const csvText = await response.text();
-            procesarCSV(csvText, `proxy: ${proxyUrl}`, mostrarNotif);
-        }
-
-        // MÉTODO 3: DIRECTO
-        async function cargarDatosDirecto(url, mostrarNotif = true) {
-            const response = await fetch(url);
-            
-            if (!response.ok) {
-                throw new Error(`Error HTTP: ${response.status}`);
-            }
-            
-            const csvText = await response.text();
-            procesarCSV(csvText, 'directo', mostrarNotif);
-        }
-
-        // PROCESAR CSV
-        function procesarCSV(csvText, metodo, mostrarNotif = true) {
-            console.log(`✅ CSV obtenido via: ${metodo}`);
-            console.log(`📄 Tamaño: ${csvText.length} caracteres`);
-            
-            const hayNuevosDatos = csvText !== datosOriginales;
-            datosOriginales = csvText;
-            
-            const datos = parseCSVAvanzado(csvText);
-            
-            if (datos.length > 0) {
-                encabezados = datos[0];
-                datosCompletos = datos.slice(1);
-                
-                finalizarCargaDatos(metodo, mostrarNotif, hayNuevosDatos);
-            } else {
-                throw new Error('No se pudieron procesar los datos CSV');
-            }
-        }
-
-        // FINALIZAR CARGA DE DATOS
-        function finalizarCargaDatos(metodo, mostrarNotif = true, hayNuevosDatos = false) {
-            console.log(`📋 Encabezados: ${encabezados.length} columnas`);
-            console.log(`📊 Registros: ${datosCompletos.length} filas`);
-            
-            // Contar registros del vendedor
-            const misRegistros = datosCompletos.filter(row => {
-                const vendedorNV = row[3] ? row[3].toString().toUpperCase() : '';
-                const vendedorProceso = row[12] ? row[12].toString().toUpperCase() : '';
-                return vendedorNV === VENDEDOR || vendedorProceso === VENDEDOR;
-            });
-            
-            console.log(`👤 Registros para ${VENDEDOR}: ${misRegistros.length}`);
-            
-            // Actualizar estado
-            ultimaActualizacion = new Date();
-            actualizarUltimaActualizacion();
-            actualizarEstadoConexion(`✅ Conectado (${metodo})`, 'success');
-            
-            if (mostrarNotif) {
-                const mensaje = hayNuevosDatos ? 
-                    `🆕 ${datosCompletos.length} registros actualizados (${misRegistros.length} para ${VENDEDOR})` :
-                    `✅ ${datosCompletos.length} registros cargados (${misRegistros.length} para ${VENDEDOR})`;
-                
-                mostrarNotificacion(mensaje);
-                ocultarCargando();
-            } else if (hayNuevosDatos) {
-                mostrarNotificacionSilenciosa(`🔄 Datos actualizados automáticamente`);
-            }
-        }
-
-        // Parser CSV avanzado
-        function parseCSVAvanzado(csv) {
-            const result = [];
-            let current = '';
-            let inQuotes = false;
-            let row = [];
-            
-            for (let i = 0; i < csv.length; i++) {
-                const char = csv[i];
-                const nextChar = csv[i + 1];
-                
-                if (char === '"') {
-                    if (inQuotes && nextChar === '"') {
-                        // Comillas escapadas ""
-                        current += '"';
-                        i++; // Saltar la siguiente comilla
-                    } else {
-                        // Cambiar estado de comillas
-                        inQuotes = !inQuotes;
-                    }
-                } else if (char === ',' && !inQuotes) {
-                    // Nueva columna
-                    row.push(current.trim());
-                    current = '';
-                } else if ((char === '\n' || char === '\r') && !inQuotes) {
-                    // Nueva fila
-                    if (char === '\r' && nextChar === '\n') {
-                        i++; // Saltar \r\n
-                    }
-                    
-                    row.push(current.trim());
-                    
-                    // Solo agregar filas que no estén completamente vacías
-                    if (row.some(cell => cell !== '')) {
-                        result.push(row);
-                    }
-                    
-                    row = [];
-                    current = '';
-                } else {
-                    current += char;
-                }
-            }
-            
-            // Agregar última fila si existe contenido
-            if (current !== '' || row.length > 0) {
-                row.push(current.trim());
-                if (row.some(cell => cell !== '')) {
-                    result.push(row);
-                }
-            }
-            
-            return result;
-        }
-
-        // Función de respaldo con datos de ejemplo
-        async function simularCargaDatos() {
-            console.log('🔄 Cargando datos de ejemplo...');
-            
-            datosCompletos = [
-                ['2025-08-20 15:09', '25634', '23', 'AF', 'PAGADO', 'Santander', 'Foto NV1', '', '', 'LCT', '25634', 'NV', 'AF', 'JM', '2025-08-20 15:37:01', 'Completas de latas de hogar más 24 latas de hogar', '2025-08-20 15:37:01', 'Doc', 'F1', 'F2', 'F3', 'F4', '', '', '', '', '', '', 'CQ', 'Serkotal', 'Retiro', '', '1', '2025-08-20', ''],
-                ['2025-08-20 15:08', '25620', '22', 'AF', 'PAGADO', 'Santander', 'Foto NV1', '', '', 'LCT', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'Sandra reyes', 'Envío', 'TUTTO PETS', '1', '2025-08-20', ''],
-                ['2025-08-20 13:01', '25639', '21', 'AF', 'PAGADO', 'Santander', 'Foto NV1', '', '', 'LCT', '25639', 'NV', 'AF', 'JM', '2025-08-20 13:17:45', '10 varas telescopicas 4.5 m entregado', '2025-08-20 13:17:45', 'Doc', 'F1', '', '', '', '', '', '', '', '', '', 'AM', 'Jaime sotolay', 'Envío', 'STARKEN', '1', '2025-08-20', '']
-            ];
-
-            encabezados = ['FECHA', 'Numero NV', 'Turno NV', 'Vendedor NV', 'Status NV', 'Observaciones NV', 'Foto NV 1 Link', 'Foto NV 2 Link', 'Foto NV 3 Link', 'Usuario', 'Numero NV 2', 'Origen', 'Vendedor', 'Ejecutor', 'FECHA', 'Descripción', 'Fecha Verif', 'Doc PPAL', 'Foto 1', 'Foto 2', 'Foto 3', 'Foto 4', 'Foto 5', 'Foto 6', 'Foto 7', 'Foto 8', 'Foto 9', 'Foto 10', 'ENTREGADO POR', 'RECIBIDO POR', 'FOTO 1 ENTREGA', 'FOTO 2 ENT', 'FOTO 3 ENT', 'ENTREGADO EL', 'ARMADO POR', 'CLIENTE', 'TIPO DE ENVIO', 'COURRIER', 'BULTOS', 'FECHA', 'Reporte Impreso'];
-
-            mostrarNotificacion('⚠️ Usando datos de ejemplo. Configura acceso público en Google Sheets.');
-            ocultarCargando();
-        }
-
-        function buscarNotaVenta() {
-            const numeroNV = document.getElementById('numeroNV').value.trim();
-            
-            if (!numeroNV) {
-                mostrarError('Por favor, ingresa un número de Nota de Venta.');
-                return;
-            }
-
-            const resultado = buscarNVenDatos(numeroNV);
-            
-            if (resultado.encontrada) {
-                // Verificar si pertenece al vendedor AF
-                const vendedorNV = resultado.data[3] ? resultado.data[3].toString().toUpperCase() : '';
-                const vendedorProceso = resultado.data[12] ? resultado.data[12].toString().toUpperCase() : '';
-                
-                if (vendedorNV === VENDEDOR || vendedorProceso === VENDEDOR) {
-                    mostrarResultado(resultado);
-                } else {
-                    mostrarError(`La Nota de Venta ${numeroNV} no pertenece al vendedor ${VENDEDOR}.`);
-                }
-            } else {
-                mostrarError(`No se encontró la Nota de Venta con el número: ${numeroNV}`);
-            }
-        }
-
-        function buscarNVenDatos(numeroNV) {
-            for (let i = 0; i < datosCompletos.length; i++) {
-                if (datosCompletos[i][1] && datosCompletos[i][1].toString() === numeroNV) {
-                    return {
-                        encontrada: true,
-                        data: datosCompletos[i],
-                        fila: i + 1
-                    };
-                }
-            }
-            return { encontrada: false };
-        }
-
-        function buscarTodasMisNV() {
-            const misNV = datosCompletos.filter(row => {
-                const vendedorNV = row[3] ? row[3].toString().toUpperCase() : '';
-                const vendedorProceso = row[12] ? row[12].toString().toUpperCase() : '';
-                return vendedorNV === VENDEDOR || vendedorProceso === VENDEDOR;
-            });
-
-            if (misNV.length > 0) {
-                mostrarListaNV(misNV, `📋 Todas las NV del vendedor ${VENDEDOR} (${misNV.length} encontradas)`);
-            } else {
-                mostrarError(`No se encontraron Notas de Venta para el vendedor ${VENDEDOR}.`);
-            }
-        }
-
-        function buscarPendientes() {
-            const misNV = datosCompletos.filter(row => {
-                const vendedorNV = row[3] ? row[3].toString().toUpperCase() : '';
-                const vendedorProceso = row[12] ? row[12].toString().toUpperCase() : '';
-                const tipoEnvio = row[36] && row[36].toString().trim() !== '';
-                
-                return (vendedorNV === VENDEDOR || vendedorProceso === VENDEDOR) && !tipoEnvio;
-            });
-
-            if (misNV.length > 0) {
-                mostrarListaNV(misNV, `⏳ NV por Definir del vendedor ${VENDEDOR} (${misNV.length} encontradas)`);
-            } else {
-                mostrarInfo(`✅ No hay NV por definir para el vendedor ${VENDEDOR}.`);
-            }
-        }
-
-        function buscarCompletadas() {
-            const misNV = datosCompletos.filter(row => {
-                const vendedorNV = row[3] ? row[3].toString().toUpperCase() : '';
-                const vendedorProceso = row[12] ? row[12].toString().toUpperCase() : '';
-                const tipoEnvio = row[36] && row[36].toString().trim() !== '';
-                
-                return (vendedorNV === VENDEDOR || vendedorProceso === VENDEDOR) && tipoEnvio;
-            });
-
-            if (misNV.length > 0) {
-                mostrarListaNV(misNV, `✅ NV con Despacho Definido del vendedor ${VENDEDOR} (${misNV.length} encontradas)`);
-            } else {
-                mostrarInfo(`No hay NV con despacho definido para el vendedor ${VENDEDOR}.`);
-            }
-        }
-
-        function mostrarResultado(resultado) {
-            const data = resultado.data;
-            const numeroNV = data[1] || data[10] || 'Sin número';
-            
-            // Evaluar fases
-            const tieneEjecutor = data[13] && data[13].toString().trim() !== '';
-            const tieneArmado = data[34] && data[34].toString().trim() !== '';
-            const tipoEnvio = data[36] && data[36].toString().trim() !== '' ? data[36].toString().trim() : '';
-            const courier = data[37] && data[37].toString().trim() !== '' ? data[37].toString().trim() : '';
-
-            let html = `
-                <div class="result-container success">
-                    <h3>✅ Nota de Venta ${numeroNV} Encontrada</h3>
-                    
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <div class="info-label">👤 Cliente</div>
-                            <div class="info-value">${data[35] || 'Sin cliente'}</div>
-                        </div>
-                        <div class="info-item">
-                            <div class="info-label">💰 Status</div>
-                            <div class="info-value">${data[4] || 'Sin status'}</div>
-                        </div>
-                        <div class="info-item">
-                            <div class="info-label">🛒 Vendedor</div>
-                            <div class="info-value">${data[3] || 'Sin vendedor'}</div>
-                        </div>
-                        <div class="info-item">
-                            <div class="info-label">📅 Fecha</div>
-                            <div class="info-value">${data[0] || 'Sin fecha'}</div>
-                        </div>
-                        <div class="info-item">
-                            <div class="info-label">📝 Descripción</div>
-                            <div class="info-value">${data[15] || 'Sin descripción'}</div>
-                        </div>
-                    </div>
-
-                    <h4 style="margin: 25px 0 15px 0;">📊 Estado del Proceso</h4>
-                    
-                    <div class="phase completed">
-                        <div class="phase-header">
-                            1️⃣ FASE CREACIÓN
-                            <span class="status-badge status-completed">✅ COMPLETADA</span>
-                        </div>
-                        <div class="info-grid">
-                            <div class="info-item">
-                                <div class="info-label">📅 Fecha creación</div>
-                                <div class="info-value">${data[0] || 'No especificada'}</div>
-                            </div>
-                            <div class="info-item">
-                                <div class="info-label">👤 Vendedor</div>
-                                <div class="info-value">${data[3] || 'No especificado'}</div>
-                            </div>
-                            <div class="info-item">
-                                <div class="info-label">🕐 Turno</div>
-                                <div class="info-value">${data[2] || 'No especificado'}</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="phase ${(tieneEjecutor || tieneArmado) ? 'completed' : 'pending'}">
-                        <div class="phase-header">
-                            2️⃣ FASE ARMADO/PROCESAMIENTO
-                            <span class="status-badge ${(tieneEjecutor || tieneArmado) ? 'status-completed' : 'status-pending'}">
-                                ${(tieneEjecutor || tieneArmado) ? '✅ COMPLETADA' : '⏳ PENDIENTE'}
-                            </span>
-                        </div>
-                        ${(tieneEjecutor || tieneArmado) ? `
-                            <div class="info-grid">
-                                ${tieneArmado ? `
-                                    <div class="info-item">
-                                        <div class="info-label">👤 Armado por</div>
-                                        <div class="info-value">${data[34]}</div>
-                                    </div>
-                                ` : ''}
-                                ${tieneEjecutor ? `
-                                    <div class="info-item">
-                                        <div class="info-label">👤 Ejecutor</div>
-                                        <div class="info-value">${data[13]}</div>
-                                    </div>
-                                ` : ''}
-                                <div class="info-item">
-                                    <div class="info-label">📅 Fecha proceso</div>
-                                    <div class="info-value">${data[14] || 'No especificada'}</div>
-                                </div>
-                                <div class="info-item">
-                                    <div class="info-label">📄 Documento</div>
-                                    <div class="info-value">${data[17] || 'No especificado'}</div>
-                                </div>
-                            </div>
-                        ` : `
-                            <div style="color: #856404; font-style: italic;">
-                                ⏳ Sin asignar para armado/procesamiento
-                            </div>
-                        `}
-                    </div>
-
-                    <div class="phase ${tipoEnvio ? 'completed' : 'pending'}">
-                        <div class="phase-header">
-                            3️⃣ FASE DESPACHO/RETIRO
-                            <span class="status-badge ${tipoEnvio ? 'status-completed' : 'status-pending'}">
-                                ${tipoEnvio ? '✅ DEFINIDO' : '⏳ POR DEFINIR'}
-                            </span>
-                        </div>
-                        ${tipoEnvio ? `
-                            <div class="info-grid">
-                                <div class="info-item">
-                                    <div class="info-label">🚚 Tipo de despacho</div>
-                                    <div class="info-value">${tipoEnvio}</div>
-                                </div>
-                                ${courier ? `
-                                    <div class="info-item">
-                                        <div class="info-label">📦 Courier</div>
-                                        <div class="info-value">${courier}</div>
-                                    </div>
-                                ` : ''}
-                                ${data[38] ? `
-                                    <div class="info-item">
-                                        <div class="info-label">📊 Bultos</div>
-                                        <div class="info-value">${data[38]}</div>
-                                    </div>
-                                ` : ''}
-                                ${data[39] ? `
-                                    <div class="info-item">
-                                        <div class="info-label">📅 Fecha programada</div>
-                                        <div class="info-value">${data[39]}</div>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        ` : `
-                            <div style="color: #856404; font-style: italic;">
-                                ⏳ Tipo de despacho por definir
-                            </div>
-                        `}
-                    </div>
-
-                    <div class="export-section">
-                        <h4>📤 Opciones de Exportación</h4>
-                        <div class="export-buttons">
-                            <button class="btn btn-secondary" onclick="exportarInformeRapido('${numeroNV}')">
-                                📱 Informe Rápido (WhatsApp)
-                            </button>
-                            <button class="btn btn-secondary" onclick="exportarInformeCompleto('${numeroNV}')">
-                                📋 Informe Completo
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            document.getElementById('resultados').innerHTML = html;
-            logMountGallery(String(data[1] || data[10] || '').trim(), VENDEDOR);
-        }
-
-        function mostrarListaNV(nvList, titulo) {
-            let html = `
-                <div class="result-container success">
-                    <h3>${titulo}</h3>
-                    <div style="max-height: 400px; overflow-y: auto; margin-top: 20px;">
-            `;
-
-            nvList.forEach((nv, index) => {
-                const numeroNV = nv[1] || nv[10] || 'Sin número';
-                const cliente = nv[35] || 'Sin cliente';
-                const status = nv[4] || 'Sin status';
-                const fecha = nv[0] || 'Sin fecha';
-                const tipoEnvio = nv[36] && nv[36].toString().trim() !== '';
-
-                html += `
-                    <div class="phase" style="margin-bottom: 10px; cursor: pointer;" onclick="verDetalleNV('${numeroNV}')">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div>
-                                <strong>📋 NV: ${numeroNV}</strong><br>
-                                <small>👤 ${cliente} | 💰 ${status}</small>
-                            </div>
-                            <div style="text-align: right;">
-                                <div class="status-badge ${tipoEnvio ? 'status-completed' : 'status-pending'}">
-                                    ${tipoEnvio ? '✅ Despacho Definido' : '⏳ Por Definir'}
-                                </div>
-                                <small style="display: block; margin-top: 5px;">📅 ${fecha}</small>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            html += `
-                    </div>
-                </div>
-            `;
-
-            document.getElementById('resultados').innerHTML = html;
-        }
-
-        function verDetalleNV(numeroNV) {
-            document.getElementById('numeroNV').value = numeroNV;
-            buscarNotaVenta();
-        }
-
-        function exportarInformeRapido(numeroNV) {
-            const resultado = buscarNVenDatos(numeroNV);
-            if (!resultado.encontrada) return;
-
-            const data = resultado.data;
-            const fechaActual = new Date().toLocaleString('es-CL');
-            
-            let informe = `🎯 ACTUALIZACIÓN NV ${numeroNV}\n`;
-            informe += `📅 Consulta: ${fechaActual}\n`;
-            informe += `${'─'.repeat(30)}\n\n`;
-            
-            informe += `📋 INFORMACIÓN BÁSICA:\n`;
-            informe += `👤 Cliente: ${data[35] || 'Sin cliente'}\n`;
-            informe += `💰 Status: ${data[4] || 'Sin status'}\n`;
-            informe += `🛒 Vendedor: ${data[3] || 'Sin vendedor'}\n`;
-            informe += `📝 Descripción: ${data[15] || 'Sin descripción'}\n`;
-            informe += `🚚 Tipo Envío: ${data[36] || 'Sin definir'}\n\n`;
-            
-            informe += `📊 ESTADO DEL PROCESO:\n`;
-            informe += `${'─'.repeat(25)}\n`;
-            
-            const tieneArmado = data[34] && data[34].toString().trim() !== '';
-            const tieneEjecutor = data[13] && data[13].toString().trim() !== '';
-            const tipoEnvio = data[36] && data[36].toString().trim() !== '';
-            
-            informe += `1️⃣ CREACIÓN: ✅ COMPLETADA\n`;
-            if (tieneArmado) {
-                informe += `2️⃣ ARMADO: ✅ COMPLETADO por ${data[34]}\n`;
-            } else if (tieneEjecutor) {
-                informe += `2️⃣ PROCESAMIENTO: ✅ COMPLETADO por ${data[13]}\n`;
-            } else {
-                informe += `2️⃣ ARMADO: ❌ PENDIENTE\n`;
-            }
-            
-            if (tipoEnvio) {
-                informe += `3️⃣ DESPACHO: ✅ DEFINIDO - ${data[36]}\n`;
-                if (data[37]) informe += `   📦 Courier: ${data[37]}\n`;
-            } else {
-                informe += `3️⃣ DESPACHO: ❌ POR DEFINIR\n`;
-            }
-
-            copiarAlPortapapeles(informe);
-        }
-
-        function exportarInformeCompleto(numeroNV) {
-            const resultado = buscarNVenDatos(numeroNV);
-            if (!resultado.encontrada) return;
-
-            const data = resultado.data;
-            
-            let informe = `🎯 INFORME COMPLETO - NV ${numeroNV}\n`;
-            informe += `📅 Generado: ${new Date().toLocaleString('es-CL')}\n`;
-            informe += `${'═'.repeat(45)}\n\n`;
-            
-            informe += `📋 INFORMACIÓN BÁSICA\n`;
-            informe += `${'─'.repeat(20)}\n`;
-            informe += `• NV: ${data[1] || data[10] || 'Sin número'}\n`;
-            informe += `• Cliente: ${data[35] || 'Sin cliente'}\n`;
-            informe += `• Vendedor: ${data[3] || 'Sin vendedor'}\n`;
-            informe += `• Status: ${data[4] || 'Sin status'}\n`;
-            informe += `• Descripción: ${data[15] || 'Sin descripción'}\n`;
-            informe += `• Tipo Envío: ${data[36] || 'Sin definir'}\n`;
-            informe += `• Observaciones: ${data[5] || 'Sin observaciones'}\n\n`;
-            
-            informe += `📊 DETALLE DEL PROCESO\n`;
-            informe += `${'═'.repeat(25)}\n\n`;
-            
-            informe += `1️⃣ FASE CREACIÓN\n`;
-            informe += `${'─'.repeat(15)}\n`;
-            informe += `Estado: ✅ COMPLETADA\n`;
-            if (data[0]) informe += `Fecha: ${data[0]}\n`;
-            if (data[3]) informe += `Vendedor: ${data[3]}\n`;
-            if (data[2]) informe += `Turno: ${data[2]}\n`;
-            informe += `\n`;
-            
-            const tieneArmado = data[34] && data[34].toString().trim() !== '';
-            const tieneEjecutor = data[13] && data[13].toString().trim() !== '';
-            const tipoEnvio = data[36] && data[36].toString().trim() !== '';
-            
-            informe += `2️⃣ FASE ARMADO/PROCESAMIENTO\n`;
-            informe += `${'─'.repeat(25)}\n`;
-            if (tieneArmado || tieneEjecutor) {
-                informe += `Estado: ✅ COMPLETADA\n`;
-                if (tieneArmado) informe += `Armado por: ${data[34]}\n`;
-                if (tieneEjecutor) informe += `Ejecutor: ${data[13]}\n`;
-                if (data[14]) informe += `Fecha proceso: ${data[14]}\n`;
-                if (data[17]) informe += `Documento: ${data[17]}\n`;
-            } else {
-                informe += `Estado: ❌ PENDIENTE\n`;
-                informe += `Sin asignar para armado/procesamiento\n`;
-            }
-            informe += `\n`;
-            
-            informe += `3️⃣ FASE DESPACHO/RETIRO\n`;
-            informe += `${'─'.repeat(20)}\n`;
-            if (tipoEnvio) {
-                informe += `Estado: ✅ DEFINIDO\n`;
-                informe += `Tipo: ${data[36]}\n`;
-                if (data[37]) informe += `Courier: ${data[37]}\n`;
-                if (data[38]) informe += `Bultos: ${data[38]}\n`;
-                if (data[39]) informe += `Fecha programada: ${data[39]}\n`;
-            } else {
-                informe += `Estado: ❌ POR DEFINIR\n`;
-                informe += `Tipo de despacho sin definir\n`;
-            }
-            informe += `\n`;
-            
-            let progreso = 1;
-            if (tieneArmado || tieneEjecutor) progreso++;
-            if (tipoEnvio) progreso++;
-            
-            informe += `📊 RESUMEN GENERAL\n`;
-            informe += `${'─'.repeat(18)}\n`;
-            informe += `Progreso: ${progreso}/3 fases completadas\n`;
-            
-            if (progreso === 3) {
-                informe += `✅ LISTO PARA DESPACHO\n`;
-            } else {
-                informe += `⏳ EN PROCESO\n`;
-                if (progreso === 1) {
-                    informe += `Siguiente: Asignar para armado\n`;
-                } else if (progreso === 2) {
-                    informe += `Siguiente: Definir tipo de despacho\n`;
-                }
-            }
-
-            copiarAlPortapapeles(informe);
-        }
-        
-        // Función para refrescar datos manualmente
-        async function refrescarDatos() {
-            const btn = document.getElementById('btnRefrescar');
-            const originalText = btn.innerHTML;
-            
-            btn.innerHTML = '<span>⏳</span> Refrescando...';
-            btn.disabled = true;
-            
-            await cargarDatos(true);
-            
-            btn.innerHTML = originalText;
-            btn.disabled = false;
-        }
-
-        // Función para toggle auto-refresh
-        function toggleAutoRefresh() {
-            const checkbox = document.getElementById('autoRefresh');
-            
-            if (intervalRefresh) {
-                clearInterval(intervalRefresh);
-                intervalRefresh = null;
-            }
-            
-            if (checkbox.checked) {
-                // Activar auto-refresh cada 2 minutos
-                intervalRefresh = setInterval(async () => {
-                    console.log('🔄 Auto-refresh activado');
-                    await cargarDatos(false); // Sin mostrar notificaciones ruidosas
-                }, 120000); // 2 minutos
-                
-                iniciarContadorProximaActualizacion();
-                console.log('✅ Auto-refresh activado (cada 2 minutos)');
-            } else {
-                actualizarProximaActualizacion('Auto-refresh desactivado');
-                console.log('❌ Auto-refresh desactivado');
-            }
-        }
-
-        // Función para actualizar el estado de conexión
-        function actualizarEstadoConexion(texto, tipo = 'info') {
-            const elemento = document.getElementById('estadoConexion');
-            if (elemento) {
-                elemento.textContent = texto;
-                elemento.style.color = tipo === 'success' ? '#28a745' : 
-                                     tipo === 'error' ? '#dc3545' : '#6c757d';
-            }
-        }
-
-        // Función para actualizar última actualización
-        function actualizarUltimaActualizacion() {
-            if (ultimaActualizacion) {
-                const elemento = document.getElementById('ultimaActualizacion');
-                if (elemento) {
-                    elemento.textContent = `📅 Última actualización: ${ultimaActualizacion.toLocaleString('es-CL')}`;
-                }
-            }
-        }
-
-        // Contador para próxima actualización
-        function iniciarContadorProximaActualizacion() {
-            let segundosRestantes = 120; // 2 minutos
-            
-            const actualizarContador = () => {
-                if (segundosRestantes > 0) {
-                    const minutos = Math.floor(segundosRestantes / 60);
-                    const segundos = segundosRestantes % 60;
-                    actualizarProximaActualizacion(`Próxima actualización en: ${minutos}:${segundos.toString().padStart(2, '0')}`);
-                    segundosRestantes--;
-                } else {
-                    segundosRestantes = 120; // Reiniciar contador
-                }
-            };
-            
-            // Actualizar inmediatamente y luego cada segundo
-            actualizarContador();
-            const contadorInterval = setInterval(() => {
-                if (!document.getElementById('autoRefresh').checked) {
-                    clearInterval(contadorInterval);
-                    return;
-                }
-                actualizarContador();
-            }, 1000);
-        }
-
-        // Función para actualizar próxima actualización
-        function actualizarProximaActualizacion(texto) {
-            const elemento = document.getElementById('proximaActualizacion');
-            if (elemento) {
-                elemento.textContent = texto;
-            }
-        }
-
-        // Notificación silenciosa (menos intrusiva)
-        function mostrarNotificacionSilenciosa(mensaje) {
-            console.log(`📢 ${mensaje}`);
-            
-            // Actualizar el estado brevemente
-            const estadoOriginal = document.getElementById('estadoConexion').textContent;
-            document.getElementById('estadoConexion').textContent = mensaje;
-            document.getElementById('estadoConexion').style.color = '#17a2b8';
-            
-            setTimeout(() => {
-                document.getElementById('estadoConexion').textContent = estadoOriginal;
-                document.getElementById('estadoConexion').style.color = '#28a745';
-            }, 3000);
-        }
-
-        function copiarAlPortapapeles(texto) {
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(texto).then(() => {
-                    mostrarNotificacion('✅ Informe copiado al portapapeles');
-                }).catch(() => {
-                    mostrarTextoParaCopiar(texto);
-                });
-            } else {
-                mostrarTextoParaCopiar(texto);
-            }
-        }
-
-        function mostrarTextoParaCopiar(texto) {
-            const modal = document.createElement('div');
-            modal.style.cssText = `
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0,0,0,0.8);
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                z-index: 1000;
-            `;
-
-            const contenido = document.createElement('div');
-            contenido.style.cssText = `
-                background: white;
-                padding: 30px;
-                border-radius: 15px;
-                max-width: 90%;
-                max-height: 90%;
-                overflow: auto;
-            `;
-
-            contenido.innerHTML = `
-                <h3>📋 Copia este texto</h3>
-                <textarea style="width: 100%; height: 300px; margin: 15px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-family: monospace;" readonly>${texto}</textarea>
-                <div style="text-align: center;">
-                    <button class="btn btn-primary" onclick="this.parentElement.parentElement.parentElement.remove()">
-                        ✅ Cerrar
-                    </button>
-                </div>
-            `;
-
-            modal.appendChild(contenido);
-            document.body.appendChild(modal);
-
-            // Seleccionar el texto del textarea
-            const textarea = contenido.querySelector('textarea');
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
-        }
-
-        function mostrarNotificacion(mensaje) {
-            const notificacion = document.createElement('div');
-            notificacion.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background: #4facfe;
-                color: white;
-                padding: 15px 25px;
-                border-radius: 10px;
-                box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-                z-index: 1001;
-                font-weight: bold;
-                animation: slideIn 0.3s ease;
-            `;
-
-            notificacion.textContent = mensaje;
-            document.body.appendChild(notificacion);
-
-            setTimeout(() => {
-                notificacion.style.animation = 'slideOut 0.3s ease';
-                setTimeout(() => {
-                    if (document.body.contains(notificacion)) {
-                        document.body.removeChild(notificacion);
-                    }
-                }, 300);
-            }, 3000);
-        }
-
-        function mostrarCargando() {
-            document.getElementById('resultados').innerHTML = `
-                <div class="loading">
-                    <div class="spinner"></div>
-                    <p style="margin-top: 15px;">Cargando datos...</p>
-                </div>
-            `;
-        }
-
-        function ocultarCargando() {
-            const resultados = document.getElementById('resultados');
-            if (resultados.innerHTML.includes('Cargando datos...')) {
-                resultados.innerHTML = '';
-            }
-        }
-
-        function mostrarError(mensaje) {
-            document.getElementById('resultados').innerHTML = `
-                <div class="result-container error">
-                    <h3>❌ Error</h3>
-                    <p>${mensaje}</p>
-                </div>
-            `;
-        }
-
-        function mostrarInfo(mensaje) {
-            document.getElementById('resultados').innerHTML = `
-                <div class="result-container">
-                    <h3>ℹ️ Información</h3>
-                    <p>${mensaje}</p>
-                </div>
-            `;
-        }
-
-        // Añadir estilos para las animaciones
-        const style = document.createElement('style');
-        style.textContent = `
-            @keyframes slideIn {
-                from {
-                    transform: translateX(100%);
-                    opacity: 0;
-                }
-                to {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-            }
-
-            @keyframes slideOut {
-                from {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-                to {
-                    transform: translateX(100%);
-                    opacity: 0;
-                }
-            }
-        `;
-        document.head.appendChild(style);
-    </script>
-<script>
-// Read photo URLs from LOG's existing service; CSV exports discard HYPERLINK targets.
-const LOG_PHOTO_SERVICE = 'https://script.google.com/macros/s/AKfycbykJ9tPaGxg6436X5D1ZZWfiZhghXwRdB8DfoiO39fuHn9gIs2N6CDLVvGBcS01ZXFS/exec';
-const logPhotoStyle = document.createElement('style');
-logPhotoStyle.textContent = `.log-gallery{margin:24px 0;text-align:left}.log-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}.log-photo-card{border:1px solid #dbe3ec;border-radius:12px;padding:12px;background:#fff;min-width:0}.log-photo-card img{width:100%;height:160px;object-fit:contain;background:#f3f5f8;border-radius:8px}.log-photo-card button,.log-gallery button,.log-photo-dialog button{padding:10px 14px;border:0;border-radius:8px;cursor:pointer;background:#1459a6;color:white;margin:6px 6px 6px 0}.log-photo-card a,.log-photo-dialog a{display:inline-block;margin:8px 0;color:#1459a6}.log-photo-card p{overflow-wrap:anywhere}.log-photo-dialog{width:min(1000px,95vw);max-width:95vw;padding:16px;border:0;border-radius:12px}.log-photo-dialog::backdrop{background:#102030ba}.log-photo-dialog iframe{display:block;width:100%;height:70vh;border:0}.log-photo-dialog img{display:block;max-width:100%;max-height:70vh;margin:auto;object-fit:contain}.log-photo-message{padding:14px;background:#f3f5f8;border-radius:10px}.log-photo-top{display:flex;align-items:center;justify-content:space-between;gap:12px}`;
-document.head.append(logPhotoStyle);
-
-function logElement(tag, text, className) {
-    const element = document.createElement(tag);
-    if (text !== undefined) element.textContent = text;
-    if (className) element.className = className;
-    return element;
+    <div class="card"><h2>Fotos y documentos</h2><div id="fotos" aria-live="polite"></div></div>
+    <div class="card"><h2>Copiar informe</h2><div class="botones"><button type="button" class="btn" data-a="rapido">Informe rápido</button><button type="button" class="btn" data-a="completo">Informe completo</button></div></div>`;
+  if (viejas) $("fotos").replaceWith(viejas);
 }
-
-function logSafeUrl(value) {
-    try {
-        const url = new URL(value);
-        return url.protocol === 'https:' ? url : null;
-    } catch { return null; }
-}
-
-function logDriveId(url) {
-    if (!['drive.google.com', 'docs.google.com'].includes(url.hostname)) return null;
-    const id = url.pathname.match(/\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id');
-    return id && /^[\w-]+$/.test(id) ? id : null;
-}
-
-function logOriginalLink(url) {
-    const link = logElement('a', 'Abrir archivo original ↗');
-    link.href = url.href;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    return link;
-}
-
-function logOpenPhoto(label, url, id, opener) {
-    const dialog = logElement('dialog', undefined, 'log-photo-dialog');
-    const top = logElement('div', undefined, 'log-photo-top');
-    top.append(logElement('strong', label));
-    const close = logElement('button', 'Cerrar');
-    close.type = 'button';
-    close.onclick = () => dialog.close();
-    top.append(close);
-    dialog.append(top, logOriginalLink(url));
-    if (id) {
-        const frame = document.createElement('iframe');
-        frame.src = `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview`;
-        frame.title = label;
-        frame.allowFullscreen = true;
-        dialog.append(frame);
-    } else {
-        const image = document.createElement('img');
-        image.src = url.href;
-        image.alt = label;
-        image.onerror = () => { image.replaceWith(logElement('p', 'Vista previa no disponible. Abre el archivo original.')); };
-        dialog.append(image);
-    }
-    dialog.append(logElement('p', 'Si Drive solicita acceso, abre el archivo original con tu cuenta autorizada.'));
-    dialog.addEventListener('close', () => { dialog.remove(); opener?.focus(); });
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-    document.body.append(dialog);
-    dialog.showModal();
-    close.focus();
-}
-
-function logRenderPhotos(host, records) {
-    host.replaceChildren();
-    let count = 0;
-    for (const record of records) {
-        const photos = Object.entries(record.fotos || {}).filter(([, photo]) => logSafeUrl(typeof photo === 'string' ? photo : photo?.url));
-        if (!photos.length) continue;
-        const section = logElement('section');
-        section.append(logElement('h4', `NV ${record.numeroNV || ''} · ${record.vendedor || 'Sin vendedor'} · ${photos.length} archivos`));
-        const grid = logElement('div', undefined, 'log-photo-grid');
-        for (const [name, photo] of photos) {
-            const url = logSafeUrl(typeof photo === 'string' ? photo : photo.url);
-            const id = logDriveId(url);
-            const label = photo.texto && photo.texto !== name ? `${name} · ${photo.texto}` : name;
-            const card = logElement('article', undefined, 'log-photo-card');
-            card.append(logElement('strong', label));
-            const image = document.createElement('img');
-            image.alt = label;
-            image.loading = 'lazy';
-            image.src = id ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w600` : url.href;
-            let previewRetried = false;
-            image.onerror = () => {
-                if (!previewRetried && id) {
-                    previewRetried = true;
-                    setTimeout(() => { if (image.isConnected) image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w600&retry=${Date.now()}`; }, 400);
-                    return;
-                }
-                image.replaceWith(logElement('p', 'Vista previa no disponible. Puedes abrir el archivo original.'));
-            };
-            const open = logElement('button', 'Ampliar');
-            open.type = 'button';
-            open.onclick = () => logOpenPhoto(label, url, id, open);
-            card.append(image, open, logOriginalLink(url));
-            grid.append(card);
-            count++;
-        }
-        section.append(grid);
-        host.append(section);
-    }
-    if (!count) host.append(logElement('p', 'No hay fotos ni documentos disponibles en la respuesta de LOG para esta NV.', 'log-photo-message'));
-}
-
-const logPhotoCache = new Map();
-const logPhotoRequests = new Map();
-async function logFetchPhotos(nv, onRetry = () => {}) {
-    const key = String(nv).trim().toUpperCase();
-    const cached = logPhotoCache.get(key);
-    if (cached && Date.now() - cached.time < 60000) return cached.result;
-    if (logPhotoRequests.has(key)) return logPhotoRequests.get(key);
-    const request = (async () => {
-        for (let attempt = 0; attempt < 2; attempt++) {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), attempt ? 20000 : 15000);
-            try {
-                const response = await fetch(`${LOG_PHOTO_SERVICE}?nv=${encodeURIComponent(nv)}`, {signal:controller.signal,redirect:'follow'});
-                if (!response.ok) {
-                    const error = new Error('No se pudo consultar LOG.');
-                    error.retryable = response.status === 429 || response.status >= 500;
-                    throw error;
-                }
-                const result = await response.json();
-                if (!result.success || !Array.isArray(result.datos)) {
-                    const error = new Error(result.error || 'LOG no devolvió los archivos de esta NV.');
-                    error.retryable = false;
-                    throw error;
-                }
-                logPhotoCache.set(key, {time:Date.now(),result});
-                if (logPhotoCache.size > 30) logPhotoCache.delete(logPhotoCache.keys().next().value);
-                return result;
-            } catch (error) {
-                if (attempt || error.retryable === false) throw error;
-                onRetry();
-            } finally { clearTimeout(timeout); }
-            await new Promise(resolve => setTimeout(resolve, 600));
-        }
-    })().finally(() => logPhotoRequests.delete(key));
-    logPhotoRequests.set(key, request);
-    return request;
-}
-
-async function logLoadPhotos(host, nv, vendor) {
-    host.replaceChildren(logElement('p', 'Cargando fotos y documentos de LOG…', 'log-photo-message'));
-    try {
-        const result = await logFetchPhotos(nv, () => {
-            if (host.isConnected) host.replaceChildren(logElement('p', 'Reconectando con LOG para cargar las fotos…', 'log-photo-message'));
-        });
-        if (!host.isConnected) return;
-        const records = result.datos.filter(record => String(record.numeroNV).trim().toUpperCase() === String(nv).trim().toUpperCase() && (!vendor || String(record.vendedor || '').trim().toUpperCase() === vendor));
-        logRenderPhotos(host, records);
-    } catch (error) {
-        if (!host.isConnected) return;
-        host.replaceChildren(logElement('p', error.name === 'AbortError' ? 'LOG tardó demasiado en responder. Vuelve a intentar.' : `No se pudieron cargar las fotos: ${error.message}`, 'log-photo-message'));
-        const retry = logElement('button', 'Reintentar fotos');
-        retry.type = 'button';
-        retry.onclick = () => logLoadPhotos(host, nv, vendor);
-        host.append(retry);
-    }
-}
-
-function logMountGallery(nv, vendor) {
-    const result = document.querySelector('#resultados .result-container');
-    if (!result) return;
-    const section = logElement('section', undefined, 'log-gallery');
-    section.append(logElement('h3', '📸 Fotos y documentos de LOG'));
-    const host = logElement('div');
-    host.setAttribute('aria-live', 'polite');
-    section.append(host);
-    const exportSection = result.querySelector('.export-section');
-    result.insertBefore(section, exportSection);
-    logLoadPhotos(host, nv, vendor);
-}
-
-</script>
-<script>
-// Bounded, vendor-scoped Google Sheets queries; no third-party proxies or demo data.
-const logFastColumns = 'A,B,C,D,E,F,J,K,L,M,N,O,P,Q,AC,AD,AH,AI,AJ,AK,AL,AM,AN,AO';
-const logFastPending = new Map();
-let logFastSequence = 0;
-let logFastView = 0;
-let logFastHasAll = false;
-const logFastCacheKey = `log-nv-v3-${VENDEDOR}`;
-const logFastVendorWhere = `(upper(D) = '${VENDEDOR}' or upper(M) = '${VENDEDOR}')`;
-
-function logFastOwn(row) {
-    return [row[3], row[12]].some(value => String(value || '').trim().toUpperCase() === VENDEDOR);
-}
-function logFastIndex(column) {
-    return [...column].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
-}
-function logFastRows(table) {
-    return (table.rows || []).map(record => {
-        const row = Array(42).fill('');
-        table.cols.forEach((column, index) => {
-            const cell = record.c?.[index];
-            row[logFastIndex(column.id)] = cell?.f ?? cell?.v ?? '';
-        });
-        return row;
-    }).filter(logFastOwn);
-}
-function logFastTransport(query, method, timeout, signal) {
-    const base = 'https://docs.google.com/spreadsheets/d/115hygvTHMNtF0KuQ3AcUgbhjA-WO1Nga3Kjra4wBZX0/gviz/tq?sheet=Registros&headers=1&tq=' + encodeURIComponent(query);
-    if (method === 'fetch') return (async () => {
-        const controller = new AbortController();
-        const abort = () => controller.abort();
-        signal.addEventListener('abort', abort, {once:true});
-        const timer = setTimeout(abort, timeout);
-        try {
-            if (signal.aborted) throw new Error('Consulta cancelada.');
-            const response = await fetch(base + '&tqx=out:json', {signal:controller.signal});
-            if (!response.ok) throw new Error('Google no respondió correctamente.');
-            const text = await response.text();
-            const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/);
-            if (!match) throw new Error('Respuesta de Google no válida.');
-            const result = JSON.parse(match[1]);
-            if (result.status !== 'ok' || !result.table) throw new Error('No se pudo consultar LOG.');
-            return logFastRows(result.table);
-        } finally { clearTimeout(timer); signal.removeEventListener('abort', abort); }
-    })();
-    return new Promise((resolve, reject) => {
-        const callback = `logFast_${Date.now()}_${++logFastSequence}`;
-        const script = document.createElement('script');
-        let settled = false;
-        const finish = (error, value) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            signal.removeEventListener('abort', abort);
-            script.remove();
-            window[callback] = () => {};
-            setTimeout(() => delete window[callback], 60000);
-            if (error) reject(error); else resolve(value);
-        };
-        const abort = () => finish(new Error('Consulta cancelada.'));
-        const timer = setTimeout(() => finish(new Error('Google tardó demasiado en responder.')), timeout);
-        signal.addEventListener('abort', abort, {once:true});
-        window[callback] = response => {
-            try {
-                if (response.status !== 'ok' || !response.table) throw new Error('No se pudo consultar LOG.');
-                finish(null, logFastRows(response.table));
-            } catch (error) { finish(error); }
-        };
-        script.onerror = () => finish(new Error('No se pudo conectar con Google Sheets.'));
-        script.src = base + '&tqx=' + encodeURIComponent('out:json;responseHandler:' + callback);
-        if (signal.aborted) abort(); else document.head.append(script);
-    });
-}
-async function logFastRound(query, timeout) {
-    const controller = new AbortController();
-    let timer;
-    const alternate = new Promise((resolve, reject) => {
-        const abort = () => { clearTimeout(timer); reject(new Error('Consulta cancelada.')); };
-        controller.signal.addEventListener('abort', abort, {once:true});
-        timer = setTimeout(() => {
-            controller.signal.removeEventListener('abort', abort);
-            logFastTransport(query, 'jsonp', timeout, controller.signal).then(resolve, reject);
-        }, 1200);
-    });
-    try {
-        // Use the first SUCCESS, rather than the first settled/failed connection.
-        return await Promise.any([logFastTransport(query, 'fetch', timeout, controller.signal), alternate]);
-    } finally { controller.abort(); clearTimeout(timer); }
-}
-function logFastQuery(where, limit = '') {
-    const query = `select ${logFastColumns} where ${where}${limit ? ' limit ' + limit : ''}`;
-    if (logFastPending.has(query)) return logFastPending.get(query);
-    const promise = (async () => {
-        for (let attempt = 0; attempt < 2; attempt++) {
-            try { return await logFastRound(query, attempt ? 9000 : 7000); }
-            catch {
-                if (attempt) throw new Error('No se pudo conectar con LOG después de reintentar. Tus datos guardados siguen disponibles.');
-                actualizarEstadoConexion('Reconectando automáticamente…', 'info');
-                await new Promise(resolve => setTimeout(resolve, 700));
-            }
-        }
-    })().finally(() => logFastPending.delete(query));
-    logFastPending.set(query, promise);
-    return promise;
-}
-function logFastSave() {
-    try { localStorage.setItem(logFastCacheKey, JSON.stringify({time: Date.now(), rows: datosCompletos.slice(0, 150)})); } catch {}
-}
-function logFastRestore() {
-    try {
-        const cached = JSON.parse(localStorage.getItem(logFastCacheKey));
-        if (!cached || !Number.isFinite(cached.time) || !Array.isArray(cached.rows) || Date.now() - cached.time > 86400000) return false;
-        datosCompletos = cached.rows.filter(row => Array.isArray(row) && logFastOwn(row));
-        if (!datosCompletos.length) return false;
-        ultimaActualizacion = new Date(cached.time);
-        actualizarUltimaActualizacion();
-        actualizarEstadoConexion('Datos guardados · actualizando…', 'info');
-        return true;
-    } catch { return false; }
-}
-function logFastError(message, retryAction = () => logFastLoad(true)) {
-    const host = document.getElementById('resultados');
-    host.replaceChildren(logElement('p', message, 'log-photo-message'));
-    const retry = logElement('button', 'Reintentar conexión');
-    retry.className = 'btn btn-primary';
-    retry.onclick = retryAction;
-    host.append(retry);
-}
-async function logFastLoad(show = true) {
-    const view = logFastView;
-    actualizarEstadoConexion(datosCompletos.length ? 'Actualizando…' : 'Cargando NV recientes…', 'info');
-    if (!datosCompletos.length && show) document.getElementById('resultados').textContent = 'Puedes ingresar una NV mientras se cargan los registros recientes.';
-    try {
-        const rows = await logFastQuery(logFastVendorWhere, 150);
-        const recent = new Set(rows.map(row => String(row[1] || row[10])));
-        datosCompletos = [...rows, ...datosCompletos.filter(row => !recent.has(String(row[1] || row[10])))];
-        ultimaActualizacion = new Date();
-        actualizarUltimaActualizacion();
-        actualizarEstadoConexion(`✅ Listo · ${rows.length} NV recientes`, 'success');
-        logFastSave();
-        if (show && view === logFastView) document.getElementById('resultados').textContent = 'Busca una NV o consulta tus pedidos. Las fotos se cargan al abrir el detalle.';
-    } catch (error) {
-        actualizarEstadoConexion(datosCompletos.length ? 'Sin conexión · datos guardados' : 'Sin conexión', 'error');
-        if (!datosCompletos.length && show && view === logFastView) logFastError(error.message);
-    }
-}
-// Replace the old startup loaders before their window.load handlers execute.
-if (typeof cargarDatos === 'function') cargarDatos = logFastLoad;
-if (typeof cargarDatosOptimizado === 'function') cargarDatosOptimizado = logFastLoad;
-logFastRestore();
-
-buscarNVenDatos = function(nv) {
-    const key = String(nv).trim().toUpperCase();
-    const index = datosCompletos.findIndex(row => logFastOwn(row) && [row[1], row[10]].some(value => String(value || '').trim().toUpperCase() === key));
-    return index < 0 ? {encontrada:false} : {encontrada:true, data:datosCompletos[index], fila:index+2};
-};
-const logFastRenderDetail = typeof mostrarResultadoMejorado === 'function' ? mostrarResultadoMejorado : mostrarResultado;
-buscarNotaVenta = async function() {
-    const nv = document.getElementById('numeroNV').value.trim();
-    if (!nv) { logFastError('Ingresa un número de NV.'); return; }
-    const view = ++logFastView;
-    const found = buscarNVenDatos(nv);
-    if (found.encontrada) { logFastRenderDetail(found); return; }
-    document.getElementById('resultados').textContent = `Buscando NV ${nv}…`;
-    try {
-        // The two NV columns are numeric in the current Sheets query schema.
-        if (!/^\d+$/.test(nv) || nv.length > 15) {
-            logFastError('Esta búsqueda admite números de NV. Para referencias con letras, consulta LOG.'); return;
-        }
-        const number = String(Number(nv));
-        const rows = await logFastQuery(`${logFastVendorWhere} and (B = ${number} or K = ${number})`);
-        if (view !== logFastView) return;
-        if (!rows.length) { document.getElementById('resultados').textContent = `No se encontró la NV ${nv} para el vendedor ${VENDEDOR}.`; return; }
-        datosCompletos.push(...rows);
-        logFastRenderDetail({encontrada:true,data:rows[0]});
-    } catch (error) { if (view === logFastView) logFastError(error.message, buscarNotaVenta); }
-};
-for (const name of ['buscarTodasMisNV','buscarPendientes','buscarCompletadas']) {
-    const original = window[name];
-    window[name] = async function() {
-        const view = ++logFastView;
-        if (!logFastHasAll) {
-            document.getElementById('resultados').textContent = 'Cargando las NV de tu vendedor…';
-            try {
-                const rows = await logFastQuery(logFastVendorWhere);
-                datosCompletos = rows;
-                logFastHasAll = true;
-            } catch (error) { if (view === logFastView) logFastError(error.message, () => window[name]()); return; }
-        }
-        if (view === logFastView) original();
-    };
-}
-// Refresh only in an active tab; hidden tabs should not download the sheet repeatedly.
-toggleAutoRefresh = function() {
-    if (intervalRefresh) clearInterval(intervalRefresh);
-    intervalRefresh = null;
-    if (document.getElementById('autoRefresh').checked) intervalRefresh = setInterval(() => {
-        if (!document.hidden) logFastLoad(false);
-    }, 120000);
-    const next = document.getElementById('proximaActualizacion');
-    if (next) next.textContent = document.getElementById('autoRefresh').checked ? 'Actualización en segundo plano cada 2 minutos' : 'Actualización automática desactivada';
+$("vistaDetalle").onclick = e => {
+  const f = e.target.closest("[data-foto]"); if (f) { ver(+f.dataset.foto); return; }
+  const a = e.target.closest("[data-a]"); if (!a) return;
+  if (a.dataset.a === "volver") irA("");
+  else if (a.dataset.a === "fotos") cargarFotos(st.abierta);
+  else copiar(informe(busca(st.abierta), a.dataset.a === "completo"));
 };
 
-// Recover when a suspended browser tab or the network comes back.
-let logFastReconnectAt = 0;
-function logFastReconnect() {
-    const status = document.getElementById('estadoConexion')?.textContent || '';
-    if (document.hidden || Date.now() - logFastReconnectAt < 15000 || !/Sin conexión/.test(status)) return;
-    logFastReconnectAt = Date.now();
-    logFastLoad(false);
+// ---------- Fotos (solo lectura) ----------
+const memoFotos = new Map();
+function clasificar(clave, texto) {
+  // El servicio entrega las claves corridas ("Foto 1" es el Doc PPAL); manda el texto escrito en la celda.
+  const t = plano(texto || clave); let m;
+  if ((m = t.match(/^FOTO NV ?(\d+)/))) return [0, +m[1], "Foto NV " + m[1]];
+  if (/^DOC/.test(t)) return [1, 0, "Doc PPAL"];
+  if ((m = t.match(/^FOTO ENT\w* ?(\d+)/))) return [2, +m[1], "Entrega " + m[1]];
+  if ((m = t.match(/^F(?:OTO)? ?(\d+)/))) return [1, +m[1], "Foto " + m[1]];
+  return [/ENTREGA/i.test(clave) ? 2 : /NV/i.test(clave) ? 0 : 1, 99, texto || clave];
 }
-window.addEventListener('online', logFastReconnect);
-document.addEventListener('visibilitychange', logFastReconnect);
+async function pedirFotos(nv) {
+  const g = memoFotos.get(nv); if (g && Date.now() - g.t < 60000) return g.l;
+  for (let i = 0; ; i++) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
+    try {
+      const r = await fetch(FOTOS + encodeURIComponent(nv), { signal:c.signal });
+      const j = await r.json();
+      if (!j.success || !Array.isArray(j.datos)) throw new Error("sin datos");
+      const l = [];
+      j.datos.filter(d => String(d.numeroNV).trim() === nv).forEach(d => Object.entries(d.fotos || {}).forEach(([k, f]) => {
+        const url = typeof f === "string" ? f : f && f.url; if (!/^https:\/\//.test(url || "")) return;
+        const [g, o, n] = clasificar(k, f.texto), id = (url.match(/(?:\/d\/|[?&]id=)([\w-]{20,})/) || [])[1] || "";
+        l.push({ g, o, n, url, id });
+      }));
+      l.sort((a, b) => a.g - b.g || a.o - b.o);
+      memoFotos.set(nv, { t:Date.now(), l }); return l;
+    } catch (e) { if (i) throw e; await espera(700); } finally { clearTimeout(t); }
+  }
+}
+async function cargarFotos(nv) {
+  const caja = $("fotos"); if (!caja) return;
+  caja.innerHTML = '<p class="nada">Cargando fotos…</p>';
+  let l; try { l = await pedirFotos(nv); } catch (e) { l = null; }
+  if (st.abierta !== nv || !caja.isConnected) return;
+  if (!l) { caja.innerHTML = '<p class="nada">No se pudieron cargar las fotos.<br><br><button type="button" class="btn" data-a="fotos">Reintentar</button></p>'; return; }
+  st.fotos = l;
+  if (!l.length) { caja.innerHTML = '<p class="nada">Esta NV aún no tiene fotos.</p>'; return; }
+  caja.innerHTML = ["Nota de venta", "Documento y armado", "Entrega"].map((t, g) => {
+    const h = l.map((f, i) => f.g !== g ? "" : `<button type="button" class="mini" data-foto="${i}"><div class="img">${f.id ? `<img src="https://drive.google.com/thumbnail?id=${f.id}&sz=w400" alt="" loading="lazy">` : "Ver"}</div><div class="n">${esc(f.n)}</div></button>`).join("");
+    return h && `<div class="grupo">${t}</div><div class="minis">${h}</div>`;
+  }).join("");
+  caja.querySelectorAll("img").forEach(i => i.onerror = () => i.replaceWith("Ver"));
+}
+function ver(i) {
+  const f = st.fotos[i]; if (!f) return; st.foto = i;
+  $("vnom").textContent = `${f.n} (${i + 1} de ${st.fotos.length})`;
+  $("vorig").href = f.url; $("vant").disabled = !i; $("vsig").disabled = i === st.fotos.length - 1;
+  const img = new Image(); img.alt = f.n;
+  img.onerror = () => { if (f.id) { const m = document.createElement("iframe"); m.src = `https://drive.google.com/file/d/${f.id}/preview`; m.title = f.n; img.replaceWith(m); } };
+  img.src = f.id ? `https://drive.google.com/thumbnail?id=${f.id}&sz=w1600` : f.url;
+  $("vimg").replaceChildren(img);
+  if (!$("visor").open) $("visor").showModal();
+}
+$("vcerrar").onclick = () => $("visor").close();
+$("vant").onclick = () => ver(st.foto - 1);
+$("vsig").onclick = () => ver(st.foto + 1);
+$("visor").onkeydown = e => { if (e.key === "ArrowLeft" && st.foto) ver(st.foto - 1); if (e.key === "ArrowRight") ver(st.foto + 1); };
 
+// ---------- Informes ----------
+function informe(r, completo) {
+  if (!r) return "";
+  const l = [`*NV ${numero(r)}*`, `Cliente: ${r.cliente || "Sin registrar"}`, `Pago: ${r.pago || "Sin registrar"}`];
+  const mas = (n, v) => { if (completo && v) l.push(`   ${n}: ${v}`); };
+  if (completo && r.descripcion) l.push(`Descripción: ${r.descripcion}`);
+  l.push("", `• Creación: ${fecha(r.creada) || "completada"}`);
+  l.push(`• Armado: ${armada(r) ? "completado" : "pendiente"}`); mas("Armado por", r.armadoPor); mas("Fecha", fecha(r.fProceso));
+  l.push(`• Despacho: ${r.envio ? [r.envio, r.courier].filter(Boolean).join(" - ") : "por definir"}`); mas("Bultos", r.bultos); mas("Fecha programada", fecha(r.fProgramada));
+  if (completo && r.entregadoPor) { l.push("• Registro de entrega"); mas("Entregado por", r.entregadoPor); mas("Recibido por", r.recibidoPor); mas("Fecha", fecha(r.fEntrega)); }
+  return l.join("\n");
+}
+async function copiar(t) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; }
+  catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); ok = document.execCommand("copy"); a.remove(); }
+  const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status");
+  d.textContent = ok ? "Informe copiado. Ya puedes pegarlo en WhatsApp." : "No se pudo copiar el informe."; document.body.append(d); setTimeout(() => d.remove(), 2600);
+}
+
+// ---------- Inicio y actualización ----------
+async function refrescar() { const nv = st.abierta; if (nv) memoFotos.delete(nv); await cargar(false); if (nv && st.abierta === nv) abrir(nv); }
+$("actualizar").onclick = refrescar;
+setInterval(() => { if (!document.hidden && !st.abierta) cargar(false); }, 120000);
+addEventListener("online", () => cargar(false));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !st.abierta && (!st.leida || Date.now() - st.leida > 120000)) cargar(false); });
+$("vend").textContent = `${NOMBRE} · ${VENDEDOR}`;
+restaurar(); pintarLectura();
+const inicial = new URLSearchParams(location.search).get("n");
+if (inicial && !location.hash) history.replaceState(null, "", location.pathname + "#" + encodeURIComponent(inicial.trim()));
+ruta(); cargar(false);
 </script>
 </body>
 </html>
-
